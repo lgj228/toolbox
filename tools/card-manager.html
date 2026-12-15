@@ -409,6 +409,13 @@
   function shortDate(s) {
     return s ? s.slice(5) : '';
   }
+  // 旧数据没有 changedAt，退回用充值日期作为变更时间的初值
+  function changedDate(c) {
+    return c.changedAt || c.chargeDate || '';
+  }
+  function shortChanged(s) {
+    return s ? s.slice(0, 10) : '—';
+  }
 
   /* ---------- 存储 ---------- */
   function load() {
@@ -501,7 +508,7 @@
     } else {
       const sorted = state.cards.slice().sort(function (a, b) { return (Number(b.balance) || 0) - (Number(a.balance) || 0); });
       list.innerHTML = sorted.map(function (c) {
-        return '<div class="ov-card"><div><b>' + esc(c.name) + '</b><div class="muted">充值于 ' + esc(c.chargeDate || '未知') + '</div></div><div class="ov-bal">¥' + money(c.balance) + '</div></div>';
+        return '<div class="ov-card"><div><b>' + esc(c.name) + '</b><div class="muted">变更于 ' + esc(shortChanged(changedDate(c))) + '</div></div><div class="ov-bal">¥' + money(c.balance) + '</div></div>';
       }).join('');
     }
   }
@@ -516,7 +523,7 @@
     list.innerHTML = sorted.map(function (c) {
       return '<li class="item" data-type="card" data-id="' + esc(c.id) + '">' +
         '<div class="item-main"><div class="item-title">' + esc(c.name) + '</div>' +
-        '<div class="muted">充值于 ' + esc(c.chargeDate || '未知') + (c.note ? ' · ' + esc(c.note) : '') + '</div></div>' +
+        '<div class="muted">变更于 ' + esc(shortChanged(changedDate(c))) + (c.note ? ' · ' + esc(c.note) : '') + '</div></div>' +
         '<div class="item-balance">¥' + money(c.balance) + '</div>' +
         '</li>';
     }).join('');
@@ -599,13 +606,22 @@
       const balance = g('f-card-balance');
       if (!name) { toast('请填写店名'); return; }
       if (balance === '' || isNaN(Number(balance))) { toast('请填写有效余额'); return; }
+      const bal = Number(balance);
       if (editId) {
         const c = state.cards.find(function (x) { return x.id === editId; });
-        if (c) { c.name = name; c.balance = Number(balance); c.chargeDate = g('f-card-charge') || todayStr(); c.note = g('f-card-note'); }
+        if (c) {
+          const balChanged = Number(c.balance) !== bal;
+          c.name = name;
+          c.balance = bal;
+          c.chargeDate = g('f-card-charge') || todayStr();
+          c.note = g('f-card-note');
+          if (balChanged) c.changedAt = todayStr();   // 余额变了才记变更日期
+        }
       } else {
         state.cards.push({
-          id: uid(), name: name, balance: Number(balance),
-          chargeDate: g('f-card-charge') || todayStr(), note: g('f-card-note')
+          id: uid(), name: name, balance: bal,
+          chargeDate: g('f-card-charge') || todayStr(), note: g('f-card-note'),
+          changedAt: todayStr()
         });
       }
     } else {
