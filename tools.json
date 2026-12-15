@@ -6,9 +6,9 @@
       "name": "饭卡管家",
       "desc": "余额卡与券 · 离线记账与临期提示",
       "icon": "card",
-      "version": 2,
+      "version": 3,
       "url": "tools/card-manager.html",
-      "size": 38489
+      "size": 38965
     },
     {
       "id": "puer",
