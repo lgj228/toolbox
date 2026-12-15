@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>普洱12天深度游攻略</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .date-selector {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .date-selector label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .date-selector input[type="date"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .date-selector input[type="date"]:focus {
+            border-color: #667eea;
+        }
+        
+        .quick-dates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .quick-date-btn {
+            padding: 8px 12px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+        
+        .quick-date-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .quick-date-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .day-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .day-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 25px;
+        }
+        
+        .day-header h2 {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+        
+        .day-header .theme {
+            opacity: 0.9;
+            font-size: 1em;
+        }
+        
+        .day-content {
+            padding: 25px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .section-icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            color: white;
+            font-size: 0.9em;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 20px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 5px;
+            bottom: 5px;
+            width: 2px;
+            background: #e0e0e0;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 15px;
+            padding-left: 20px;
+        }
+        
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: 8px;
+            width: 12px;
+            height: 12px;
+            background: #667eea;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #667eea;
+        }
+        
+        .time {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 3px;
+        }
+        
+        .activity {
+            color: #555;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        
+        .info-row {
+            display: flex;
+            margin-bottom: 8px;
+        }
+        
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #333;
+            min-width: 70px;
+        }
+        
+        .info-value {
+            color: #555;
+            flex: 1;
+        }
+        
+        .food-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .food-item {
+            background: #fff3e0;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #e65100;
+        }
+        
+        .no-day {
+            background: white;
+            border-radius: 15px;
+            padding: 50px 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .no-day-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        
+        .no-day h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .no-day p {
+            color: #666;
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+        
+        .weather-note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px 15px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 15px;
+            font-size: 0.9em;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>普洱12天深度游攻略</h1>
+            <p>9月26日 - 10月7日 | 选择日期查看当天行程</p>
+        </div>
+        
+        <div class="date-selector">
+            <label for="dateInput">选择日期查看行程：</label>
+            <input type="date" id="dateInput" value="2026-09-26">
+            
+            <div class="quick-dates">
+                <button class="quick-date-btn" data-date="2026-09-26">9/26</button>
+                <button class="quick-date-btn" data-date="2026-09-27">9/27</button>
+                <button class="quick-date-btn" data-date="2026-09-28">9/28</button>
+                <button class="quick-date-btn" data-date="2026-09-29">9/29</button>
+                <button class="quick-date-btn" data-date="2026-09-30">9/30</button>
+                <button class="quick-date-btn" data-date="2026-10-01">10/1</button>
+                <button class="quick-date-btn" data-date="2026-10-02">10/2</button>
+                <button class="quick-date-btn" data-date="2026-10-03">10/3</button>
+                <button class="quick-date-btn" data-date="2026-10-04">10/4</button>
+                <button class="quick-date-btn" data-date="2026-10-05">10/5</button>
+                <button class="quick-date-btn" data-date="2026-10-06">10/6</button>
+                <button class="quick-date-btn" data-date="2026-10-07">10/7</button>
+            </div>
+        </div>
+        
+        <div id="dayCard"></div>
+        
+        <div class="footer">
+            <p>祝旅途愉快！记得带雨具和防滑鞋</p>
+        </div>
+    </div>
+    
+    <script>
+        const tripData = {
+            '2026-09-26': {
+                day: 1,
+                date: '9月26日 周四',
+                theme: '抵达 + 夜游',
+                icon: '✈️',
+                timeline: [
+                    { time: '16:00', activity: '抵达普洱思茅机场' },
+                    { time: '16:20', activity: '机场取租车（神州租车）' },
+                    { time: '17:00', activity: '入住酒店，放行李' },
+                    { time: '19:00-21:30', activity: '茶马古城夜市' }
+                ],
+                accommodation: '禾廷饭店（阳光悦城店）',
+                price: '200-300元/晚',
+                food: ['茶马古城夜市', '烤鱼', '傣味烧烤'],
+                foodNote: '推荐：夜市小吃随意逛',
+                ticket: '无',
+                weather: '多云转晴，11-23℃，带薄外套',
+                tips: '第一天轻松逛，调整状态'
+            },
+            '2026-09-27': {
+                day: 2,
+                date: '9月27日 周五',
+                theme: '太阳河森林公园',
+                icon: '🐼',
+                timeline: [
+                    { time: '08:00', activity: '早餐（酒店含早或周边米线）' },
+                    { time: '09:00-12:30', activity: '太阳河森林公园犀牛坪景区' },
+                    { time: '12:30-14:00', activity: '小熊猫庄园午餐（生态火锅）' },
+                    { time: '14:00-16:00', activity: '森林栈道漫步' },
+                    { time: '16:30', activity: '返回市区' },
+                    { time: '18:00', activity: '晚餐：申记臭豆腐煮鱼' }
+                ],
+                accommodation: '禾廷饭店',
+                price: '200-300元/晚',
+                food: ['小熊猫庄园生态火锅', '申记臭豆腐煮鱼'],
+                foodNote: '臭豆腐煮鱼是普洱招牌必吃',
+                ticket: '太阳河森林公园 100元/人',
+                weather: '多云，11-22℃，雨林湿润',
+                tips: '喂小熊猫最佳时间10:00，带驱蚊液'
+            },
+            '2026-09-28': {
+                day: 3,
+                date: '9月28日 周六',
+                theme: '咖啡庄园 + 前往景迈山',
+                icon: '☕️',
+                timeline: [
+                    { time: '08:00', activity: '早餐，退房，行李上车' },
+                    { time: '09:00-11:00', activity: '大开河梅子咖啡庄园' },
+                    { time: '11:30', activity: '午餐' },
+                    { time: '13:00', activity: '出发前往景迈山（150km，约3小时）' },
+                    { time: '16:00', activity: '抵达景迈山，入住民宿' },
+                    { time: '16:30-18:00', activity: '翁基古寨先逛一下' },
+                    { time: '18:00', activity: '晚餐：民宿餐或翁基农家菜' }
+                ],
+                accommodation: '云隐芒洪小居民宿',
+                price: '300-500元/晚',
+                food: ['大开河咖啡', '翁基农家菜', '酸笋煮鸡'],
+                foodNote: '14:00和16:00有免费咖啡讲解',
+                ticket: '咖啡庄园免费',
+                weather: '多云转晴，11-23℃',
+                tips: '景迈山需提前预约车辆入园！微信搜"景迈山预约服务"小程序'
+            },
+            '2026-09-29': {
+                day: 4,
+                date: '9月29日 周日',
+                theme: '景迈山深度 → 返回普洱',
+                icon: '⛰️',
+                timeline: [
+                    { time: '06:00-07:00', activity: '芒洪观日出云海' },
+                    { time: '07:30', activity: '早餐（民宿米线）' },
+                    { time: '09:00-11:30', activity: '糯干傣族古寨' },
+                    { time: '12:00', activity: '午餐：古寨农家菜' },
+                    { time: '13:30-15:30', activity: '翁基布朗族古寨（品古树茶）' },
+                    { time: '16:00', activity: '出发返回普洱（200km，约3小时）' },
+                    { time: '19:00', activity: '晚餐：顺记跳跳牛肉铺' }
+                ],
+                accommodation: '禾廷饭店',
+                price: '200-300元/晚',
+                food: ['糯干傣族农家菜', '翁基古树茶', '顺记跳跳牛肉'],
+                foodNote: '跳跳牛肉是本地人最爱，人均50-60元',
+                ticket: '古寨免费',
+                weather: '多云转晴，10-21℃，清晨凉',
+                tips: '日出看运气，但云雾中的景迈山也超美'
+            },
+            '2026-09-30': {
+                day: 5,
+                date: '9月30日 周一',
+                theme: '茶马古道 + 那柯里',
+                icon: '🐎',
+                timeline: [
+                    { time: '08:00', activity: '早餐' },
+                    { time: '09:00-12:00', activity: '茶马古道景区（索道、博物馆、走古道）' },
+                    { time: '12:30', activity: '午餐' },
+                    { time: '14:00-17:00', activity: '那柯里驿站（骑马、制茶体验）' },
+                    { time: '18:30', activity: '晚餐：那柯里马帮菜或返回市区' }
+                ],
+                accommodation: '禾廷饭店',
+                price: '200-300元/晚',
+                food: ['那柯里马帮菜', '骑马体验'],
+                foodNote: '那柯里骑马约50-80元/人',
+                ticket: '茶马古道景区免费',
+                weather: '多云，11-25℃',
+                tips: '古道湿滑注意防滑，索道值得坐'
+            },
+            '2026-10-01': {
+                day: 6,
+                date: '10月1日 周二',
+                theme: '转场墨江',
+                icon: '🚗',
+                timeline: [
+                    { time: '08:00', activity: '早餐' },
+                    { time: '09:00', activity: '出发前往墨江（200km，约2.5小时）' },
+                    { time: '11:30', activity: '抵达墨江，入住酒店' },
+                    { time: '12:00', activity: '午餐：哈尼美食（紫米、竹筒饭）' },
+                    { time: '14:00-17:00', activity: '碧溪古镇' },
+                    { time: '18:00', activity: '晚餐' }
+                ],
+                accommodation: '墨江秘境奇缘酒店',
+                price: '200-300元/晚',
+                food: ['哈尼紫米', '竹筒饭', '碧溪古镇小吃'],
+                foodNote: '哈尼族特色，紫米是墨江特产',
+                ticket: '碧溪古镇免费',
+                weather: '有雨，11-25℃',
+                tips: '可能下雨，带好雨具'
+            },
+            '2026-10-02': {
+                day: 7,
+                date: '10月2日 周三',
+                theme: '墨江深度游',
+                icon: '🌍',
+                timeline: [
+                    { time: '08:30-11:30', activity: '北回归线标志园' },
+                    { time: '12:00', activity: '午餐' },
+                    { time: '14:00-16:00', activity: '双胞文化园' },
+                    { time: '17:00', activity: '自由活动' }
+                ],
+                accommodation: '墨江秘境奇缘酒店',
+                price: '200-300元/晚',
+                food: ['墨江特色菜'],
+                foodNote: '北回归线标志园门票40元',
+                ticket: '北回归线40元，双胞文化园20-30元',
+                weather: '小雨，11-22℃',
+                tips: '下雨天逛室内景点为主'
+            },
+            '2026-10-03': {
+                day: 8,
+                date: '10月3日 周四',
+                theme: '转场玉溪 → 抚仙湖',
+                icon: '🏞️',
+                timeline: [
+                    { time: '08:00', activity: '早餐，退房' },
+                    { time: '09:00', activity: '出发前往玉溪（250km，约3小时）' },
+                    { time: '12:00', activity: '抵达，午餐：铜锅鱼' },
+                    { time: '14:00-17:00', activity: '抚仙湖（樱花谷/禄充村）' },
+                    { time: '18:00', activity: '入住酒店，晚餐' }
+                ],
+                accommodation: '玉溪市区酒店',
+                price: '300元/晚',
+                food: ['玉溪铜锅鱼'],
+                foodNote: '铜锅鱼是玉溪特色，用抚仙湖鱼',
+                ticket: '抚仙湖部分区域免费',
+                weather: '小雨转多云，11-25℃',
+                tips: '云南最美淡水湖，水质超清澈'
+            },
+            '2026-10-04': {
+                day: 9,
+                date: '10月4日 周五',
+                theme: '帽天山 + 通海秀山',
+                icon: '🦕',
+                timeline: [
+                    { time: '08:30-11:30', activity: '帽天山古生物化石群' },
+                    { time: '12:00', activity: '午餐' },
+                    { time: '14:00-16:00', activity: '通海秀山 + 杞麓湖' },
+                    { time: '17:00', activity: '返回玉溪' }
+                ],
+                accommodation: '玉溪市区酒店',
+                price: '300元/晚',
+                food: ['通海凉米线'],
+                foodNote: '通海凉米线很有名',
+                ticket: '帽天山30元，通海秀山20元',
+                weather: '小雨转晴，11-23℃',
+                tips: '5.3亿年前寒武纪化石，地质爱好者必去'
+            },
+            '2026-10-05': {
+                day: 10,
+                date: '10月5日 周六',
+                theme: '转场昆明',
+                icon: '🚄',
+                timeline: [
+                    { time: '08:30', activity: '早餐' },
+                    { time: '09:30', activity: '玉溪→昆明（100km，约1.5小时）' },
+                    { time: '11:00', activity: '抵达昆明' },
+                    { time: '12:00', activity: '午餐：过桥米线（桥香园/建新园）' },
+                    { time: '下午', activity: '自由活动（翠湖/金马碧鸡坊）' },
+                    { time: '18:00', activity: '晚餐：从水炉（普洱菜）' }
+                ],
+                accommodation: '昆明南站附近酒店',
+                price: '300元/晚',
+                food: ['桥香园过桥米线', '从水炉普洱菜'],
+                foodNote: '过桥米线是云南招牌，从水炉人均60元',
+                ticket: '翠湖免费',
+                weather: '多云转晴，11-23℃',
+                tips: '明天从昆明南站出发，住南站附近'
+            },
+            '2026-10-06': {
+                day: 11,
+                date: '10月6日 周日',
+                theme: '昆明自由活动 + 还车',
+                icon: '🏙️',
+                timeline: [
+                    { time: '上午', activity: '翠湖公园 → 云南大学' },
+                    { time: '中午', activity: '午餐' },
+                    { time: '下午', activity: '滇池/海埂公园，或市区逛逛' },
+                    { time: '傍晚', activity: '还车（昆明市区门店）' },
+                    { time: '晚上', activity: '晚餐，收拾行李' }
+                ],
+                accommodation: '昆明南站附近酒店',
+                price: '300元/晚',
+                food: ['昆明老街小吃', '从水炉'],
+                foodNote: '最后一天可以买特产',
+                ticket: '翠湖、金马碧鸡坊免费',
+                weather: '多云，11-22℃',
+                tips: '还车后打车/地铁回酒店，明天高铁返程'
+            },
+            '2026-10-07': {
+                day: 12,
+                date: '10月7日 周一',
+                theme: '返程',
+                icon: '🚄',
+                timeline: [
+                    { time: '早晨', activity: '根据高铁时间前往昆明南站' },
+                    { time: '', activity: '返程' }
+                ],
+                accommodation: '无',
+                price: '',
+                food: [],
+                foodNote: '提前买好早餐',
+                ticket: '无',
+                weather: '多云，11-25℃',
+                tips: '提前1小时到高铁站'
+            }
+        };
+        
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            return `${month}月${day}日`;
+        }
+        
+        function renderDay(dateStr) {
+            const card = document.getElementById('dayCard');
+            const data = tripData[dateStr];
+            
+            if (!data) {
+                card.innerHTML = `
+                    <div class="no-day">
+                        <div class="no-day-icon">📅</div>
+                        <h3>该日期不在行程范围内</h3>
+                        <p>行程日期：2026年9月26日 - 10月7日</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let timelineHTML = data.timeline.map(item => `
+                <div class="timeline-item">
+                    <div class="time">${item.time}</div>
+                    <div class="activity">${item.activity}</div>
+                </div>
+            `).join('');
+            
+            let foodHTML = data.food.length > 0 ? `
+                <div class="food-list">
+                    ${data.food.map(f => `<span class="food-item">${f}</span>`).join('')}
+                </div>
+            ` : '<p style="color: #999;">无特别推荐</p>';
+            
+            card.innerHTML = `
+                <div class="day-card">
+                    <div class="day-header">
+                        <h2>${data.icon} Day${data.day} ${data.date}</h2>
+                        <div class="theme">${data.theme}</div>
+                    </div>
+                    <div class="day-content">
+                        <div class="section">
+                            <div class="section-title">
+                                <div class="section-icon">⏰</div>
+                                行程安排
+                            </div>
+                            <div class="timeline">
+                                ${timelineHTML}
+                            </div>
+                        </div>
+                        
+                        <div class="section">
+                            <div class="section-title">
+                                <div class="section-icon">🏨</div>
+                                住宿
+                            </div>
+                            <div class="info-box">
+                                <div class="info-row">
+                                    <span class="info-label">酒店：</span>
+                                    <span class="info-value">${data.accommodation}</span>
+                                </div>
+                                ${data.price ? `<div class="info-row">
+                                    <span class="info-label">价格：</span>
+                                    <span class="info-value">${data.price}</span>
+                                </div>` : ''}
+                            </div>
+                        </div>
+                        
+                        <div class="section">
+                            <div class="section-title">
+                                <div class="section-icon">🍜</div>
+                                美食推荐
+                            </div>
+                            ${foodHTML}
+                            <p style="margin-top: 10px; color: #666; font-size: 0.9em;">${data.foodNote}</p>
+                        </div>
+                        
+                        <div class="section">
+                            <div class="section-title">
+                                <div class="section-icon">🎫</div>
+                                门票
+                            </div>
+                            <div class="info-box">
+                                <div class="info-value">${data.ticket}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="weather-note">
+                            🌤️ 天气：${data.weather}
+                        </div>
+                        
+                        <div class="info-box" style="margin-top: 15px; border-left: 4px solid #667eea;">
+                            <div class="info-label">💡 小贴士</div>
+                            <div class="info-value" style="margin-top: 5px;">${data.tips}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 日期选择器
+        const dateInput = document.getElementById('dateInput');
+        dateInput.addEventListener('change', function() {
+            renderDay(this.value);
+            updateQuickButtons(this.value);
+        });
+        
+        // 快捷按钮
+        document.querySelectorAll('.quick-date-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const date = this.dataset.date;
+                dateInput.value = date;
+                renderDay(date);
+                updateQuickButtons(date);
+            });
+        });
+        
+        function updateQuickButtons(activeDate) {
+            document.querySelectorAll('.quick-date-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.date === activeDate);
+            });
+        }
+        
+        // 初始化：根据今天日期显示
+        function init() {
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            
+            // 检查今天是否在行程范围内
+            if (tripData[todayStr]) {
+                dateInput.value = todayStr;
+                renderDay(todayStr);
+                updateQuickButtons(todayStr);
+            } else {
+                // 默认显示第一天
+                dateInput.value = '2026-09-26';
+                renderDay('2026-09-26');
+                updateQuickButtons('2026-09-26');
+            }
+        }
+        
+        init();
+    </script>
+</body>
+</html>

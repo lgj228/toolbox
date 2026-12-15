@@ -1,0 +1,14 @@
+{
+  "updated": "2026-12-15",
+  "tools": [
+    {
+      "id": "puer",
+      "name": "普洱旅游攻略",
+      "desc": "12 天深度游 · 行程 / 美食 / 住宿",
+      "icon": "tea",
+      "version": 1,
+      "url": "tools/puer-travel.html",
+      "size": 26987
+    }
+  ]
+}
