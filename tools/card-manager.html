@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e8a62">
+<title>饭卡管家</title>
+<style>
+  :root {
+    --brand: #0e8a62;
+    --brand-dark: #0a6b4c;
+    --brand-soft: #e6f4ee;
+    --bg: #f4f6f5;
+    --card: #ffffff;
+    --ink: #1b1f1e;
+    --muted: #8a918d;
+    --line: #e7ece9;
+    --danger: #d64545;
+    --warn: #c07a10;
+    --ok: #1c9d5e;
+    --info: #4a7fb5;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 16px; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink);
+    min-height: 100vh; padding-bottom: 78px;
+  }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* 顶栏 */
+  .topbar {
+    background: linear-gradient(135deg, #0f9a6e 0%, #0a6b4c 100%);
+    color: #fff; padding: 22px 20px 60px;
+  }
+  .topbar h1 { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+  .top-balance { font-size: 34px; font-weight: 800; margin-top: 10px; line-height: 1.1; }
+  .top-sub { margin-top: 6px; font-size: 13px; opacity: .85; }
+
+  main { padding: 0 16px; margin-top: -36px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* 统计卡 */
+  .stats { display: flex; gap: 10px; }
+  .stat {
+    flex: 1; background: var(--card); border-radius: var(--radius);
+    padding: 14px 10px; text-align: center; box-shadow: 0 2px 10px rgba(20,40,30,.06);
+  }
+  .stat-val { font-size: 22px; font-weight: 800; }
+  .stat-val.g { color: var(--brand); }
+  .stat-val.b { color: var(--info); }
+  .stat-val.r { color: var(--danger); }
+  .stat-val.n { color: var(--muted); }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .section-title { font-size: 13px; font-weight: 700; color: var(--muted); margin: 20px 0 8px; }
+
+  /* 临期清单 */
+  .alert-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card); border-radius: 12px; padding: 12px 14px;
+    margin-bottom: 8px; border-left: 4px solid var(--line);
+    box-shadow: 0 1px 6px rgba(20,40,30,.05);
+  }
+  .alert-item.warn { border-left-color: var(--warn); }
+  .alert-item.danger { border-left-color: var(--danger); }
+  .alert-item b { font-size: 15px; }
+  .alert-main { flex: 1; min-width: 0; }
+  .alert-text { color: var(--danger); font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+  .ov-card {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
+    box-shadow: 0 1px 6px rgba(20,40,30,.05);
+  }
+  .ov-card b { font-size: 15px; }
+  .ov-bal { font-weight: 800; font-size: 17px; color: var(--brand); }
+
+  .muted { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .dim { color: var(--muted); font-weight: 400; }
+
+  /* 添加按钮 */
+  .add-btn {
+    display: block; width: 100%; padding: 13px; margin: 4px 0 14px;
+    background: var(--brand); color: #fff; border: 0; border-radius: var(--radius);
+    font-size: 15px; font-weight: 600;
+  }
+  .add-btn:active { background: var(--brand-dark); }
+
+  /* 列表 */
+  .item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card); border-radius: 12px; padding: 14px;
+    margin-bottom: 10px; box-shadow: 0 1px 6px rgba(20,40,30,.06);
+    cursor: pointer; transition: transform .1s;
+  }
+  .item:active { transform: scale(.985); }
+  .item-main { flex: 1; min-width: 0; }
+  .item-title { font-size: 16px; font-weight: 700; }
+  .item-balance { font-weight: 800; font-size: 19px; color: var(--brand); }
+
+  .v-badge {
+    font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge-danger { background: #fdeaea; color: var(--danger); }
+  .badge-warn { background: #fdf3e2; color: var(--warn); }
+  .badge-ok { background: #e4f6ec; color: var(--ok); }
+  .badge-info { background: #e9f1fa; color: var(--info); }
+  .badge-done { background: #eef1f0; color: var(--muted); }
+
+  .empty {
+    background: var(--card); border-radius: var(--radius); padding: 28px 16px;
+    text-align: center; color: var(--muted); font-size: 14px;
+    border: 1.5px dashed var(--line);
+  }
+
+  /* 设置页 */
+  .set-group {
+    background: var(--card); border-radius: var(--radius);
+    padding: 4px 0; margin-bottom: 16px; box-shadow: 0 1px 6px rgba(20,40,30,.06);
+    overflow: hidden;
+  }
+  .set-title { font-size: 13px; font-weight: 700; color: var(--muted); padding: 14px 16px 6px; }
+  .set-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 16px; border-bottom: 1px solid var(--line); font-size: 15px;
+  }
+  .set-row:last-child { border-bottom: 0; }
+  .set-sub { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 3px; }
+  .set-row button {
+    border: 0; background: var(--brand-soft); color: var(--brand-dark);
+    padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    flex: 0 0 auto;
+  }
+  .set-row button.ghost { background: #eef1f0; color: var(--ink); }
+  .help { background: var(--card); border-radius: var(--radius); padding: 16px; font-size: 13px; line-height: 1.9; color: var(--muted); box-shadow: 0 1px 6px rgba(20,40,30,.06); }
+  .help b { color: var(--ink); }
+
+  /* 开关 */
+  .switch { position: relative; width: 46px; height: 26px; flex: 0 0 auto; }
+  .switch input { display: none; }
+  .switch span {
+    position: absolute; inset: 0; background: #d7ded9; border-radius: 999px; transition: .2s;
+  }
+  .switch span::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+    background: #fff; border-radius: 50%; transition: .2s;
+  }
+  .switch input:checked + span { background: var(--brand); }
+  .switch input:checked + span::after { transform: translateX(20px); }
+
+  /* 底部导航 */
+  .tabbar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    background: #fff; border-top: 1px solid var(--line);
+    display: flex; padding-bottom: env(safe-area-inset-bottom);
+  }
+  .tabbar button {
+    flex: 1; border: 0; background: none; padding: 10px 0 8px;
+    font-size: 12px; color: var(--muted); display: flex; flex-direction: column;
+    align-items: center; gap: 3px;
+  }
+  .tabbar button .ico { font-size: 19px; line-height: 1; }
+  .tabbar button.active { color: var(--brand); font-weight: 700; }
+
+  /* 弹窗 */
+  .modal {
+    position: fixed; inset: 0; z-index: 100; display: none;
+    background: rgba(10,20,16,.45);
+  }
+  .modal.open { display: flex; align-items: flex-end; }
+  .modal-box {
+    background: #fff; width: 100%; border-radius: 20px 20px 0 0;
+    padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+    max-height: 88vh; overflow-y: auto;
+  }
+  .modal-box h3 { font-size: 17px; margin-bottom: 14px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+  .field input, .field select {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px;
+    padding: 11px 12px; font-size: 15px; background: #fbfcfb; color: var(--ink);
+    font-family: inherit;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--brand); background: #fff; }
+  .field textarea {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px;
+    padding: 11px 12px; font-size: 12px; line-height: 1.5;
+    background: #fbfcfb; color: var(--ink);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    resize: vertical;
+  }
+  .field textarea:focus { outline: none; border-color: var(--brand); background: #fff; }
+  .pick-btn {
+    display: block; width: 100%; padding: 12px; border: 0; border-radius: 12px;
+    background: #eef1f0; color: var(--ink); font-size: 15px; font-weight: 600;
+  }
+  .form-row { display: flex; gap: 10px; }
+  .form-row .field { flex: 1; }
+  .form-actions { display: flex; gap: 10px; margin-top: 18px; }
+  .form-actions button {
+    flex: 1; padding: 12px; border: 0; border-radius: 12px;
+    font-size: 15px; font-weight: 600;
+  }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:active { background: var(--brand-dark); }
+  .btn-ghost { background: #eef1f0; color: var(--ink); }
+  .btn-del { background: #fdeaea !important; color: var(--danger) !important; flex: .5; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1>饭卡管家</h1>
+  <div class="top-balance" id="top-balance">¥0</div>
+  <div class="top-sub" id="top-sub"></div>
+</header>
+
+<main>
+
+  <!-- 总览 -->
+  <section class="tab-panel active" id="tab-overview">
+    <div class="stats" id="ov-stats"></div>
+    <div id="ov-alerts"></div>
+    <div class="section-title">我的余额卡</div>
+    <div id="ov-cards"></div>
+  </section>
+
+  <!-- 余额卡 -->
+  <section class="tab-panel" id="tab-cards">
+    <button class="add-btn" id="add-card">+ 添加余额卡</button>
+    <ul style="list-style:none" id="card-list"></ul>
+  </section>
+
+  <!-- 券 -->
+  <section class="tab-panel" id="tab-vouchers">
+    <button class="add-btn" id="add-voucher">+ 添加券</button>
+    <ul style="list-style:none" id="voucher-list"></ul>
+  </section>
+
+  <!-- 设置 -->
+  <section class="tab-panel" id="tab-settings">
+    <div class="set-group">
+      <div class="set-title">到期提醒</div>
+      <div class="set-row">
+        <div>开启提醒<span class="set-sub">赏味期前 3 天、兑换截止前 7 天通知</span></div>
+        <label class="switch"><input type="checkbox" id="sw-remind"><span></span></label>
+      </div>
+      <div class="set-row">
+        <div>测试通知<span class="set-sub">收不到就去手机设置里允许通知</span></div>
+        <button class="ghost" id="btn-test-remind">测试</button>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-title">数据</div>
+      <div class="set-row">
+        <div>导入备份<span class="set-sub">从网页版迁移，或换手机时用</span></div>
+        <button id="btn-import-json">导入</button>
+      </div>
+      <div class="set-row">
+        <div>自动备份<span class="set-sub">每次改动后自动存一份</span></div>
+        <button class="ghost" id="btn-restore">恢复</button>
+      </div>
+      <div class="set-row">
+        <div>导出备份文件<span class="set-sub">换手机前记得导一次</span></div>
+        <button id="btn-export-json">导出</button>
+      </div>
+    </div>
+
+    <div class="help">
+      <b>使用方法</b><br>
+      ① 「余额」页录饭店充值卡，「券」页录有赏味期的券；<br>
+      ② 每次消费后点开卡片改一下余额；<br>
+      ③ 「总览」页会自动列出临期和过期的券。<br><br>
+      <b>提醒收不到？</b>先去手机「设置 → 应用 → 饭卡管家 → 通知」里允许通知，再点上面的「测试」。部分国产手机会默认拦截，需要手动放行。<br><br>
+      <b>数据安全</b>：数据只存在本机，每次改动会自动备份一份。换手机或重装前，请先「导出备份文件」。
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar">
+  <button data-tab="overview" class="active"><span class="ico">📊</span>总览</button>
+  <button data-tab="cards"><span class="ico">💰</span>余额</button>
+  <button data-tab="vouchers"><span class="ico">🎫</span>券</button>
+  <button data-tab="settings"><span class="ico">⚙️</span>设置</button>
+</nav>
+
+<!-- 弹窗 -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3 id="modal-title"></h3>
+    <form id="modal-form">
+      <div id="form-card">
+        <div class="field"><label>店名 *</label><input id="f-card-name" placeholder="如：老王牛肉面"></div>
+        <div class="field"><label>当前余额 *</label><input id="f-card-balance" type="number" step="0.01" min="0" placeholder="填商家显示的余额"></div>
+        <div class="field"><label>最近充值时间 *</label><input id="f-card-charge" type="date"></div>
+        <div class="field"><label>备注</label><input id="f-card-note" placeholder="如：充 500 送 50"></div>
+      </div>
+      <div id="form-voucher" style="display:none">
+        <div class="field"><label>商家 / 品牌 *</label><input id="f-v-brand" placeholder="如：阳澄湖大闸蟹"></div>
+        <div class="form-row">
+          <div class="field"><label>规格</label><input id="f-v-spec" placeholder="如：4两公 8只"></div>
+          <div class="field"><label>券号</label><input id="f-v-code" placeholder="卡券编号"></div>
+        </div>
+        <div class="field">
+          <label>状态</label>
+          <select id="f-v-status">
+            <option>未兑换</option>
+            <option>已兑换</option>
+            <option>已用</option>
+            <option>作废</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>最佳赏味期开始</label><input id="f-v-best-start" type="date"></div>
+          <div class="field"><label>最佳赏味期结束</label><input id="f-v-best-end" type="date"></div>
+        </div>
+        <div class="field"><label>兑换截止日</label><input id="f-v-expire" type="date"></div>
+        <div class="field"><label>备注</label><input id="f-v-note" placeholder="兑换方式、客服电话等"></div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-del" id="btn-del" style="display:none">删除</button>
+        <button type="button" class="btn-ghost" id="btn-cancel">取消</button>
+        <button type="submit" class="btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 导入备份 -->
+<div class="modal" id="import-modal">
+  <div class="modal-box">
+    <h3>导入备份</h3>
+    <div class="field">
+      <label>方式一：选择 JSON 文件</label>
+      <button type="button" class="pick-btn" id="btn-pick-json">选择文件</button>
+      <input type="file" id="file-json" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="field">
+      <label>方式二：把 JSON 内容粘贴到这里</label>
+      <textarea id="ta-json" rows="5" placeholder="在电脑上打开备份文件，全选复制，粘贴到这里"></textarea>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn-ghost" id="btn-import-cancel">取消</button>
+      <button type="button" class="btn-primary" id="btn-import-confirm">导入</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+(function () {
+  const LS_KEY = 'fm_data_v1';
+  const STATUS_LIST = ['未兑换', '已兑换', '已用', '作废'];
+
+  const REMIND_ON_KEY = 'fm_remind_on';
+  const REMIND_SIG_KEY = 'fm_remind_sig';
+  const AHEAD_BEST = 3;       // 赏味期结束前 N 天提醒
+  const AHEAD_EXPIRE = 7;     // 兑换截止前 N 天提醒
+  const REMIND_MAX = 20;      // 最多排多少条通知
+  const REMIND_HORIZON = 30;  // 只排未来 N 天内的
+  const BACKUP_FILE = 'autobackup.json';
+
+  let state = { cards: [], vouchers: [] };
+  let editType = null;   // 'card' | 'voucher'
+  let editId = null;     // null = 新增
+  let bound = false;
+
+  /* ---------- 环境判断 ---------- */
+  function inApp() {
+    return !!(window.plus && window.plus.push);
+  }
+  function toast(msg) {
+    if (window.plus && window.plus.nativeUI) {
+      window.plus.nativeUI.toast(msg);
+    } else {
+      alert(msg);
+    }
+  }
+
+  /* ---------- 工具函数 ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+  function todayStr() {
+    const d = new Date();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+  function daysUntil(dateStr) {
+    if (!dateStr) return null;
+    const a = new Date(todayStr() + 'T00:00:00');
+    const b = new Date(dateStr + 'T00:00:00');
+    if (isNaN(b.getTime())) return null;
+    return Math.round((b - a) / 86400000);
+  }
+  function money(n) {
+    if (n == null || n === '' || isNaN(n)) return '0';
+    return Number(n).toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  }
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function shortDate(s) {
+    return s ? s.slice(5) : '';
+  }
+
+  /* ---------- 存储 ---------- */
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(LS_KEY));
+      if (s && Array.isArray(s.cards) && Array.isArray(s.vouchers)) {
+        state = { cards: s.cards, vouchers: s.vouchers };
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function save() {
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+    autoBackup();
+    scheduleReminders();
+  }
+
+  /* ---------- 券的到期状态 ---------- */
+  function voucherAlert(v) {
+    if (v.status === '已用' || v.status === '作废') return null;
+    const today = todayStr();
+    const exp = v.expireDate;
+    const best = v.bestEnd;
+    if (exp && exp < today) return { level: 'danger', text: '兑换已截止 · ' + exp };
+    if (best && best < today) return { level: 'danger', text: '赏味期已过 · ' + best };
+    if (best) {
+      const d = daysUntil(best);
+      if (d !== null && d >= 0 && d <= 10) return { level: 'warn', text: '赏味期将至 · 剩' + d + '天' };
+    }
+    if (exp) {
+      const d = daysUntil(exp);
+      if (d !== null && d >= 0 && d <= 30) return { level: 'warn', text: '兑换截止 · 剩' + d + '天' };
+    }
+    return null;
+  }
+  function voucherPhase(v) {
+    if (v.status === '已用') return { level: 'done', text: '已使用' };
+    if (v.status === '作废') return { level: 'done', text: '已作废' };
+    const today = todayStr();
+    if (v.bestStart && today < v.bestStart) return { level: 'info', text: '赏味期 · ' + shortDate(v.bestStart) + ' 开始' };
+    if (v.bestStart && v.bestEnd && today >= v.bestStart && today <= v.bestEnd) return { level: 'ok', text: '最佳赏味中 · 至 ' + shortDate(v.bestEnd) };
+    const al = voucherAlert(v);
+    if (al) return al;
+    if (v.bestEnd) return { level: 'info', text: '赏味期至 · ' + v.bestEnd };
+    if (v.expireDate) return { level: 'info', text: '截止 · ' + v.expireDate };
+    return { level: 'info', text: v.status };
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderTop() {
+    const total = state.cards.reduce(function (s, c) { return s + (Number(c.balance) || 0); }, 0);
+    const activeV = state.vouchers.filter(function (v) { return v.status !== '已用' && v.status !== '作废'; }).length;
+    document.getElementById('top-balance').textContent = '¥' + money(total);
+    document.getElementById('top-sub').textContent = '余额卡 ' + state.cards.length + ' 张 · 在用券 ' + activeV + ' 张';
+  }
+
+  function renderOverview() {
+    const total = state.cards.reduce(function (s, c) { return s + (Number(c.balance) || 0); }, 0);
+    const activeV = state.vouchers.filter(function (v) { return v.status !== '已用' && v.status !== '作废'; });
+    const alertV = activeV.map(function (v) { return { v: v, al: voucherAlert(v) }; })
+      .filter(function (x) { return x.al; })
+      .sort(function (a, b) {
+        const ka = Math.min(daysUntil(a.v.bestEnd) ?? 9999, daysUntil(a.v.expireDate) ?? 9999);
+        const kb = Math.min(daysUntil(b.v.bestEnd) ?? 9999, daysUntil(b.v.expireDate) ?? 9999);
+        return ka - kb;
+      });
+
+    const stats = [
+      { label: '充值余额', value: '¥' + money(total), color: 'g' },
+      { label: '在用券', value: String(activeV.length), color: 'b' },
+      { label: '临期/过期券', value: String(alertV.length), color: alertV.length ? 'r' : 'n' }
+    ];
+    document.getElementById('ov-stats').innerHTML = stats.map(function (s) {
+      return '<div class="stat"><div class="stat-val ' + s.color + '">' + esc(s.value) + '</div><div class="stat-label">' + esc(s.label) + '</div></div>';
+    }).join('');
+
+    const alertBox = document.getElementById('ov-alerts');
+    if (alertV.length) {
+      alertBox.innerHTML = '<div class="section-title">⚠ 需要留意</div>' + alertV.map(function (x) {
+        const v = x.v;
+        return '<div class="alert-item ' + x.al.level + '"><div class="alert-main"><b>' + esc(v.brand) + (v.spec ? ' · ' + esc(v.spec) : '') + '</b><div class="muted">' + esc(v.status) + ' · ' + esc(v.code || '无券号') + '</div></div><div class="alert-text">' + esc(x.al.text) + '</div></div>';
+      }).join('');
+      alertBox.style.display = '';
+    } else {
+      alertBox.style.display = 'none';
+    }
+
+    const list = document.getElementById('ov-cards');
+    if (!state.cards.length) {
+      list.innerHTML = '<div class="empty">还没有余额卡，去「余额」页添加</div>';
+    } else {
+      const sorted = state.cards.slice().sort(function (a, b) { return (Number(b.balance) || 0) - (Number(a.balance) || 0); });
+      list.innerHTML = sorted.map(function (c) {
+        return '<div class="ov-card"><div><b>' + esc(c.name) + '</b><div class="muted">充值于 ' + esc(c.chargeDate || '未知') + '</div></div><div class="ov-bal">¥' + money(c.balance) + '</div></div>';
+      }).join('');
+    }
+  }
+
+  function renderCards() {
+    const list = document.getElementById('card-list');
+    if (!state.cards.length) {
+      list.innerHTML = '<div class="empty">还没有余额卡，点下方「+ 添加余额卡」录入</div>';
+      return;
+    }
+    const sorted = state.cards.slice().sort(function (a, b) { return (Number(b.balance) || 0) - (Number(a.balance) || 0); });
+    list.innerHTML = sorted.map(function (c) {
+      return '<li class="item" data-type="card" data-id="' + esc(c.id) + '">' +
+        '<div class="item-main"><div class="item-title">' + esc(c.name) + '</div>' +
+        '<div class="muted">充值于 ' + esc(c.chargeDate || '未知') + (c.note ? ' · ' + esc(c.note) : '') + '</div></div>' +
+        '<div class="item-balance">¥' + money(c.balance) + '</div>' +
+        '</li>';
+    }).join('');
+  }
+
+  function renderVouchers() {
+    const list = document.getElementById('voucher-list');
+    if (!state.vouchers.length) {
+      list.innerHTML = '<div class="empty">还没有券，点下方「+ 添加券」录入</div>';
+      return;
+    }
+    const sorted = state.vouchers.slice().sort(function (a, b) {
+      const deadA = (a.status === '已用' || a.status === '作废');
+      const deadB = (b.status === '已用' || b.status === '作废');
+      if (deadA !== deadB) return deadA ? 1 : -1;
+      const ka = Math.min(daysUntil(a.bestEnd) ?? 9999, daysUntil(a.expireDate) ?? 9999);
+      const kb = Math.min(daysUntil(b.bestEnd) ?? 9999, daysUntil(b.expireDate) ?? 9999);
+      return ka - kb;
+    });
+    list.innerHTML = sorted.map(function (v) {
+      const ph = voucherPhase(v);
+      const badge = ph.level === 'danger' ? 'badge-danger' : ph.level === 'warn' ? 'badge-warn' : ph.level === 'ok' ? 'badge-ok' : ph.level === 'done' ? 'badge-done' : 'badge-info';
+      return '<li class="item" data-type="voucher" data-id="' + esc(v.id) + '">' +
+        '<div class="item-main"><div class="item-title">' + esc(v.brand) + (v.spec ? ' <span class="dim">· ' + esc(v.spec) + '</span>' : '') + '</div>' +
+        '<div class="muted">' + esc(v.code || '无券号') + ' · ' + esc(v.status) + '</div></div>' +
+        '<div class="v-badge ' + badge + '">' + esc(ph.text) + '</div>' +
+        '</li>';
+    }).join('');
+  }
+
+  function renderAll() {
+    renderTop();
+    renderOverview();
+    renderCards();
+    renderVouchers();
+  }
+
+  /* ---------- 弹窗表单 ---------- */
+  function openModal(type, id) {
+    editType = type;
+    editId = id || null;
+    const isCard = type === 'card';
+    document.getElementById('form-card').style.display = isCard ? '' : 'none';
+    document.getElementById('form-voucher').style.display = isCard ? 'none' : '';
+    document.getElementById('modal-title').textContent = id
+      ? (isCard ? '编辑余额卡' : '编辑券')
+      : (isCard ? '添加余额卡' : '添加券');
+    document.getElementById('btn-del').style.display = id ? '' : 'none';
+
+    const f = function (id2) { return document.getElementById(id2); };
+    if (isCard) {
+      const c = id ? state.cards.find(function (x) { return x.id === id; }) : null;
+      f('f-card-name').value = c ? c.name : '';
+      f('f-card-balance').value = c ? c.balance : '';
+      f('f-card-charge').value = c ? (c.chargeDate || '') : todayStr();
+      f('f-card-note').value = c ? (c.note || '') : '';
+    } else {
+      const v = id ? state.vouchers.find(function (x) { return x.id === id; }) : null;
+      f('f-v-brand').value = v ? v.brand : '';
+      f('f-v-spec').value = v ? (v.spec || '') : '';
+      f('f-v-code').value = v ? (v.code || '') : '';
+      f('f-v-status').value = v ? v.status : '未兑换';
+      f('f-v-best-start').value = v ? (v.bestStart || '') : '';
+      f('f-v-best-end').value = v ? (v.bestEnd || '') : '';
+      f('f-v-expire').value = v ? (v.expireDate || '') : '';
+      f('f-v-note').value = v ? (v.note || '') : '';
+    }
+    document.getElementById('modal').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    editType = null;
+    editId = null;
+  }
+
+  function submitForm() {
+    const g = function (id2) { return document.getElementById(id2).value.trim(); };
+    if (editType === 'card') {
+      const name = g('f-card-name');
+      const balance = g('f-card-balance');
+      if (!name) { toast('请填写店名'); return; }
+      if (balance === '' || isNaN(Number(balance))) { toast('请填写有效余额'); return; }
+      if (editId) {
+        const c = state.cards.find(function (x) { return x.id === editId; });
+        if (c) { c.name = name; c.balance = Number(balance); c.chargeDate = g('f-card-charge') || todayStr(); c.note = g('f-card-note'); }
+      } else {
+        state.cards.push({
+          id: uid(), name: name, balance: Number(balance),
+          chargeDate: g('f-card-charge') || todayStr(), note: g('f-card-note')
+        });
+      }
+    } else {
+      const brand = g('f-v-brand');
+      if (!brand) { toast('请填写商家/品牌'); return; }
+      let status = g('f-v-status');
+      if (STATUS_LIST.indexOf(status) < 0) status = '未兑换';
+      if (editId) {
+        const v = state.vouchers.find(function (x) { return x.id === editId; });
+        if (v) {
+          v.brand = brand; v.spec = g('f-v-spec'); v.code = g('f-v-code');
+          v.status = status; v.bestStart = g('f-v-best-start');
+          v.bestEnd = g('f-v-best-end'); v.expireDate = g('f-v-expire'); v.note = g('f-v-note');
+        }
+      } else {
+        state.vouchers.push({
+          id: uid(), brand: brand, spec: g('f-v-spec'), code: g('f-v-code'),
+          status: status, bestStart: g('f-v-best-start'),
+          bestEnd: g('f-v-best-end'), expireDate: g('f-v-expire'), note: g('f-v-note')
+        });
+      }
+    }
+    save();
+    renderAll();
+    closeModal();
+  }
+
+  function deleteCurrent() {
+    if (!editId) return;
+    if (!confirm('确定删除这条记录？')) return;
+    if (editType === 'card') {
+      state.cards = state.cards.filter(function (x) { return x.id !== editId; });
+    } else {
+      state.vouchers = state.vouchers.filter(function (x) { return x.id !== editId; });
+    }
+    save();
+    renderAll();
+    closeModal();
+  }
+
+  /* ---------- 到期提醒（本地通知，无需联网） ---------- */
+  // 默认关闭，需在设置页手动打开
+  function remindEnabled() {
+    return localStorage.getItem(REMIND_ON_KEY) === '1';
+  }
+  function setRemindEnabled(on) {
+    localStorage.setItem(REMIND_ON_KEY, on ? '1' : '0');
+    // 打开时清掉签名，强制重排；关闭时保留签名，让 scheduleReminders 知道要清掉已排的
+    if (on) localStorage.removeItem(REMIND_SIG_KEY);
+  }
+
+  // 算出未来 30 天内要弹的通知，每张券只排最近的一个节点，避免刷屏
+  function remindJobs() {
+    const now = Date.now();
+    const horizon = now + REMIND_HORIZON * 86400000;
+    const jobs = [];
+
+    state.vouchers.forEach(function (v) {
+      if (v.status === '已用' || v.status === '作废') return;
+      const cands = [];
+
+      if (v.bestEnd) {
+        const t = new Date(v.bestEnd + 'T09:00:00').getTime() - AHEAD_BEST * 86400000;
+        if (!isNaN(t) && t > now && t < horizon) {
+          cands.push({
+            t: t,
+            title: '赏味期快到了',
+            content: v.brand + (v.spec ? ' ' + v.spec : '') + '，还剩 ' + AHEAD_BEST + ' 天'
+          });
+        }
+      }
+      if (v.expireDate) {
+        const t = new Date(v.expireDate + 'T09:00:00').getTime() - AHEAD_EXPIRE * 86400000;
+        if (!isNaN(t) && t > now && t < horizon) {
+          cands.push({
+            t: t,
+            title: '兑换截止提醒',
+            content: v.brand + '，还有 ' + AHEAD_EXPIRE + ' 天到期'
+          });
+        }
+      }
+
+      if (!cands.length) return;
+      cands.sort(function (a, b) { return a.t - b.t; });
+      jobs.push(cands[0]);
+    });
+
+    jobs.sort(function (a, b) { return a.t - b.t; });
+    return jobs.slice(0, REMIND_MAX);
+  }
+
+  function scheduleReminders() {
+    if (!inApp()) return;
+
+    const jobs = remindJobs();
+    const sig = JSON.stringify(jobs);
+
+    if (!remindEnabled()) {
+      // 只有之前排过通知才需要清理，全新安装时完全不碰 plus.push
+      const prev = localStorage.getItem(REMIND_SIG_KEY);
+      if (prev && prev !== 'off') {
+        try { plus.push.clear(); } catch (e) { /* ignore */ }
+        localStorage.setItem(REMIND_SIG_KEY, 'off');
+      }
+      return;
+    }
+
+    // 排的内容没变化就不动，避免每次启动都把用户还没看的通知清掉
+    if (localStorage.getItem(REMIND_SIG_KEY) === sig) return;
+
+    try {
+      plus.push.clear();
+      const now = Date.now();
+      jobs.forEach(function (j) {
+        plus.push.createMessage(j.content, JSON.stringify({ type: 'remind' }), {
+          title: j.title,
+          delay: Math.max(1, Math.round((j.t - now) / 1000)),
+          cover: false,
+          sound: 'system'
+        });
+      });
+      localStorage.setItem(REMIND_SIG_KEY, sig);
+    } catch (e) {
+      console.warn('排提醒失败', e);
+    }
+  }
+
+  function testNotify() {
+    if (!inApp()) { toast('浏览器里没有系统通知，请装到手机上测'); return; }
+    try {
+      plus.push.createMessage('这是一条测试通知，能看到就说明提醒没问题', JSON.stringify({ type: 'test' }), {
+        title: '饭卡管家', delay: 1, sound: 'system'
+      });
+      toast('已发送，2 秒后看通知栏');
+    } catch (e) {
+      toast('发送失败：' + e.message);
+    }
+  }
+
+  function bindPushClick() {
+    if (!inApp()) return;
+    plus.push.addEventListener('click', function () {
+      switchTab('vouchers');
+    }, false);
+  }
+
+  /* ---------- 自动备份（存在 App 私有目录） ---------- */
+  function autoBackup() {
+    if (!window.plus || !window.plus.io) return;
+    try {
+      plus.io.resolveLocalFileSystemURL('_doc/', function (root) {
+        root.getFile(BACKUP_FILE, { create: true }, function (fe) {
+          fe.createWriter(function (w) {
+            w.onerror = function () { /* 静默失败，不影响主流程 */ };
+            w.write(JSON.stringify(state));
+          }, function () { /* ignore */ });
+        }, function () { /* ignore */ });
+      }, function () { /* ignore */ });
+    } catch (e) { /* ignore */ }
+  }
+
+  function restoreBackup() {
+    if (!window.plus || !window.plus.io) {
+      toast('浏览器里请用「导出」按钮');
+      return;
+    }
+    plus.io.resolveLocalFileSystemURL('_doc/' + BACKUP_FILE, function (entry) {
+      entry.file(function (file) {
+        const reader = new plus.io.FileReader();
+        reader.onloadend = function (e) {
+          let s;
+          try {
+            s = JSON.parse(e.target.result);
+          } catch (err) {
+            toast('备份文件已损坏');
+            return;
+          }
+          if (!s || !Array.isArray(s.cards) || !Array.isArray(s.vouchers)) {
+            toast('备份文件格式不对');
+            return;
+          }
+          if (!confirm('用备份覆盖当前数据？\n余额卡 ' + s.cards.length + ' 条、券 ' + s.vouchers.length + ' 条')) return;
+          state = { cards: s.cards, vouchers: s.vouchers };
+          localStorage.setItem(LS_KEY, JSON.stringify(state));
+          renderAll();
+          toast('已恢复');
+        };
+        reader.readAsText(file, 'utf-8');
+      }, function () { toast('读取失败'); });
+    }, function () {
+      toast('还没有自动备份');
+    });
+  }
+
+  function exportJson() {
+    const text = JSON.stringify(state, null, 2);
+    const name = '饭卡管家-备份-' + todayStr() + '.json';
+
+    if (window.plus && window.plus.io) {
+      plus.io.resolveLocalFileSystemURL('_downloads/', function (root) {
+        root.getFile(name, { create: true }, function (fe) {
+          fe.createWriter(function (w) {
+            w.onwrite = function () { toast('已存到 手机存储/Download/' + name); };
+            w.onerror = function () { toast('写入失败，试试「自动备份」恢复'); };
+            w.write(text);
+          }, function () { toast('无法写入下载目录'); });
+        }, function () { toast('创建文件失败'); });
+      }, function () {
+        toast('找不到下载目录');
+      });
+      return;
+    }
+
+    const blob = new Blob([text], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  /* ---------- 从外部 JSON 导入（网页版迁移 / 换机） ---------- */
+  function openImport() {
+    document.getElementById('ta-json').value = '';
+    document.getElementById('import-modal').classList.add('open');
+  }
+  function closeImport() {
+    document.getElementById('import-modal').classList.remove('open');
+  }
+
+  function applyBackup(text) {
+    let s;
+    try {
+      s = JSON.parse(text);
+    } catch (e) {
+      toast('JSON 格式不对，检查一下是不是复制全了');
+      return false;
+    }
+    if (!s || !Array.isArray(s.cards) || !Array.isArray(s.vouchers)) {
+      toast('这不是饭卡管家的备份文件');
+      return false;
+    }
+    if (!confirm('导入会覆盖当前数据。\n余额卡 ' + s.cards.length + ' 条、券 ' + s.vouchers.length + ' 条，继续？')) {
+      return false;
+    }
+    state = { cards: s.cards, vouchers: s.vouchers };
+    save();
+    renderAll();
+    toast('导入完成：余额卡 ' + s.cards.length + ' 条，券 ' + s.vouchers.length + ' 条');
+    return true;
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  function switchTab(name) {
+    document.querySelectorAll('.tabbar button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.tab === name);
+    });
+    document.querySelectorAll('.tab-panel').forEach(function (p) {
+      p.classList.toggle('active', p.id === 'tab-' + name);
+    });
+    if (name === 'overview') renderOverview();
+  }
+
+  function bind() {
+    if (bound) return;
+    bound = true;
+
+    document.querySelectorAll('.tabbar button').forEach(function (btn) {
+      btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
+    });
+
+    document.getElementById('add-card').addEventListener('click', function () { openModal('card', null); });
+    document.getElementById('add-voucher').addEventListener('click', function () { openModal('voucher', null); });
+
+    document.addEventListener('click', function (e) {
+      const li = e.target.closest ? e.target.closest('.item') : null;
+      if (li && li.dataset.type) openModal(li.dataset.type, li.dataset.id);
+    });
+
+    document.getElementById('btn-cancel').addEventListener('click', closeModal);
+    document.getElementById('btn-del').addEventListener('click', deleteCurrent);
+    document.getElementById('modal').addEventListener('click', function (e) {
+      if (e.target === this) closeModal();
+    });
+    document.getElementById('modal-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      submitForm();
+    });
+
+    // 提醒
+    const sw = document.getElementById('sw-remind');
+    sw.checked = remindEnabled();
+    sw.addEventListener('change', function () {
+      setRemindEnabled(sw.checked);
+      scheduleReminders();
+      toast(sw.checked ? '已开启到期提醒' : '已关闭到期提醒');
+    });
+    document.getElementById('btn-test-remind').addEventListener('click', testNotify);
+
+    // 数据
+    document.getElementById('btn-restore').addEventListener('click', restoreBackup);
+    document.getElementById('btn-export-json').addEventListener('click', exportJson);
+
+    // 导入备份
+    document.getElementById('btn-import-json').addEventListener('click', openImport);
+    document.getElementById('btn-import-cancel').addEventListener('click', closeImport);
+    document.getElementById('import-modal').addEventListener('click', function (e) {
+      if (e.target === this) closeImport();
+    });
+    document.getElementById('btn-pick-json').addEventListener('click', function () {
+      document.getElementById('file-json').click();
+    });
+    document.getElementById('file-json').addEventListener('change', function (e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        if (applyBackup(ev.target.result)) closeImport();
+      };
+      reader.readAsText(f, 'utf-8');
+      e.target.value = '';
+    });
+    document.getElementById('btn-import-confirm').addEventListener('click', function () {
+      const txt = document.getElementById('ta-json').value.trim();
+      if (!txt) { toast('请先选择文件，或把内容粘贴到上面'); return; }
+      if (applyBackup(txt)) closeImport();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    load();
+    bind();
+    renderAll();
+    scheduleReminders();
+  });
+
+  // 5+ App 环境就绪后再挂一次，确保通知能排上
+  document.addEventListener('plusready', function () {
+    bindPushClick();
+    scheduleReminders();
+  }, false);
+})();
+
+</script>
+</body>
+</html>
