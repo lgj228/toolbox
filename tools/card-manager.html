@@ -245,19 +245,7 @@
 
   <!-- 设置 -->
   <section class="tab-panel" id="tab-settings">
-    <div class="set-group">
-      <div class="set-title">到期提醒</div>
-      <div class="set-row">
-        <div>开启提醒<span class="set-sub">赏味期前 3 天、兑换截止前 7 天通知</span></div>
-        <label class="switch"><input type="checkbox" id="sw-remind"><span></span></label>
-      </div>
-      <div class="set-row">
-        <div>测试通知<span class="set-sub">收不到就去手机设置里允许通知</span></div>
-        <button class="ghost" id="btn-test-remind">测试</button>
-      </div>
-    </div>
-
-    <div class="set-group">
+<div class="set-group">
       <div class="set-title">数据</div>
       <div class="set-row">
         <div>导入备份<span class="set-sub">从网页版迁移，或换手机时用</span></div>
@@ -278,8 +266,7 @@
       ① 「余额」页录饭店充值卡，「券」页录有赏味期的券；<br>
       ② 每次消费后点开卡片改一下余额；<br>
       ③ 「总览」页会自动列出临期和过期的券。<br><br>
-      <b>提醒收不到？</b>先去手机「设置 → 应用 → 饭卡管家 → 通知」里允许通知，再点上面的「测试」。部分国产手机会默认拦截，需要手动放行。<br><br>
-      <b>数据安全</b>：数据只存在本机，每次改动会自动备份一份。换手机或重装前，请先「导出备份文件」。
+<b>数据安全</b>：数据只存在本机，每次改动会自动备份一份。换手机或重装前，请先「导出备份文件」。
     </div>
   </section>
 
@@ -354,6 +341,7 @@
   </div>
 </div>
 
+<script>window.FM_DISABLE_REMIND = true;</script>
 <script>
 'use strict';
 
@@ -376,7 +364,13 @@
 
   /* ---------- 环境判断 ---------- */
   function inApp() {
-    return !!(window.plus && window.plus.push);
+    // 嵌入到不含 Push 模块的壳（如工具箱）时，由壳设置 FM_DISABLE_REMIND 完全屏蔽
+    if (window.FM_DISABLE_REMIND) return false;
+    try {
+      return !!(window.plus && window.plus.push);
+    } catch (e) {
+      return false;
+    }
   }
   function toast(msg) {
     if (window.plus && window.plus.nativeUI) {
@@ -903,15 +897,18 @@
       submitForm();
     });
 
-    // 提醒
+    // 提醒（嵌入版没有这一段 DOM）
     const sw = document.getElementById('sw-remind');
-    sw.checked = remindEnabled();
-    sw.addEventListener('change', function () {
-      setRemindEnabled(sw.checked);
-      scheduleReminders();
-      toast(sw.checked ? '已开启到期提醒' : '已关闭到期提醒');
-    });
-    document.getElementById('btn-test-remind').addEventListener('click', testNotify);
+    if (sw) {
+      sw.checked = remindEnabled();
+      sw.addEventListener('change', function () {
+        setRemindEnabled(sw.checked);
+        scheduleReminders();
+        toast(sw.checked ? '已开启到期提醒' : '已关闭到期提醒');
+      });
+    }
+    const btnTest = document.getElementById('btn-test-remind');
+    if (btnTest) btnTest.addEventListener('click', testNotify);
 
     // 数据
     document.getElementById('btn-restore').addEventListener('click', restoreBackup);
