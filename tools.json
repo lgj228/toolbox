@@ -18,6 +18,15 @@
       "version": 1,
       "url": "tools/puer-travel.html",
       "size": 26987
+    },
+    {
+      "id": "shelfguard",
+      "name": "保质期管家",
+      "desc": "入库 · 四级临期看板 · 归档与备份",
+      "icon": "box",
+      "version": 1,
+      "url": "tools/shelfguard.html",
+      "size": 41821
     }
   ]
 }
